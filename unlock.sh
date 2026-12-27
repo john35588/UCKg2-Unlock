@@ -274,7 +274,6 @@ backup_and_debloat() {
         unifi-audit-cleanup.service
         unifi-audit-cleanup.timer
         fluent-bit-audit.service
-        ubnt-dpkg-daemon.service
         ubnt-systemhub.service
         ustated.service
         ble-http-transport.service
@@ -293,9 +292,16 @@ backup_and_debloat() {
     )
     disable_units "${disable_list[@]}"
 
-    # Mask dangerous / auto-restoring units
+    # Mask dangerous, auto-restoring, and static/vendor-wanted units
+    # (ubnt-dpkg-daemon is pulled in by /usr/lib/systemd/system/sysready.target.wants;
+    #  analytic-report fails once /etc/cron.d/ubnt-report is removed)
     mask_units \
         ubnt-dpkg-restore.service \
+        ubnt-dpkg-daemon.service \
+        analytic-report.service \
+        analytic-report-monitor.service \
+        analytic-report-ramoops.service \
+        anonid.service \
         infctld.service \
         usd.service \
         uscsi-reset-wipe.service

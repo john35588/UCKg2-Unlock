@@ -8,9 +8,25 @@ Tested on firmware **`UCKP.apq8053.v6.1.7.2e6c319.261125.1938`** (Debian 13 trix
 
 ## Quick Start
 
+### Option A: Download & Run with `curl` (no `git` required)
+
 ```bash
-git clone https://github.com/<your-user>/UCKG2-Unlock.git
-cd UCKG2-Unlock
+mkdir -p /tmp/uckg2-unlock && \
+curl -fsSL https://github.com/john35588/UCKg2-Unlock/archive/HEAD.tar.gz \
+  | tar -xz -C /tmp/uckg2-unlock --strip-components=1 && \
+chmod +x /tmp/uckg2-unlock/unlock.sh && \
+sudo /tmp/uckg2-unlock/unlock.sh
+```
+
+*(Using `archive/HEAD.tar.gz` with `--strip-components=1` pulls the default branch regardless of branch name. To preview every action first without changing anything, pass `--dry-run`.)*
+
+When finished, `unlock.sh` automatically deletes `/tmp/uckg2-unlock` (the installed OLED script lives in `/usr/local/lib/uckg2-oled/`, and your backup stays in `/root/uckg2-unlock-backup-<timestamp>/`).
+
+### Option B: Clone with `git`
+
+```bash
+git clone https://github.com/john35588/UCKg2-Unlock.git
+cd UCKg2-Unlock
 chmod +x unlock.sh
 
 # Preview every action without modifying the system:
@@ -20,7 +36,9 @@ chmod +x unlock.sh
 sudo ./unlock.sh
 ```
 
-`unlock.sh` creates a timestamped backup under `/root/uckg2-unlock-backup-<timestamp>/`, explains each step, and asks for confirmation before making changes.
+*(When a `.git` directory is detected, the script asks before deleting the repo folder so it won't accidentally remove a working copy.)*
+
+`unlock.sh` creates a timestamped backup under `/root/uckg2-unlock-backup-<timestamp>/`, explains each step, and asks only for the confirmations that matter.
 
 ---
 
@@ -32,7 +50,7 @@ Designed for vanilla Linux use with minimal prompts — backs up state and appli
 2. **Automatic backup & vanilla-Linux debloat:**
    - Saves enabled/masked units, `/etc/fstab`, `/etc/cron.d/`, and `/etc/fwupdate/post.d/` perms to `/root/uckg2-unlock-backup-<timestamp>/`.
    - Disables UniFi apps, telemetry, `ufcd`, `uhwd`, `usdbd`, `uscsi-disk-ready`, `uscsi-rescan`, `uled-bootup-check`, `wcnss*`, and quarantines UniFi cron jobs to `/root/disabled-cron.d/`.
-   - Masks `ubnt-dpkg-restore` (plus `chmod -x /etc/fwupdate/post.d/020-ubnt-dpkg-restore`), `infctld` (reset button wipe), `usd` (SATA auto-format), and `uscsi-reset-wipe`.
+   - Masks `ubnt-dpkg-restore`, `ubnt-dpkg-daemon`, `analytic-report*`, `anonid`, `infctld` (reset button wipe), `usd` (SATA auto-format), and `uscsi-reset-wipe` (plus `chmod -x /etc/fwupdate/post.d/020-ubnt-dpkg-restore`).
    - Keeps core OS/hardware units (`ssh`, `systemd-networkd`, `ubnt-zram-swap`, `device-powerloss`, `device-poweroff`, `earlyoom`, `serial-getty@ttyHSL0`, `cron`, `syslog-ng`, `sysstat`).
    - Prompts once for **`nginx` & `postgresql` / `postgresql@*.service`**.
 3. **SATA drive detection & setup:**
@@ -40,7 +58,7 @@ Designed for vanilla Linux use with minimal prompts — backs up state and appli
    - **Drive present:** mount existing `ext4` by `UUID=` via a **persistent systemd `.mount` unit** (survives initramfs `/etc/fstab` regeneration!), **or** wipe (clearing `mdadm` superblocks), GPT-partition, format `ext4`, and mount (requires typing the exact device basename), **or** skip.
    - **No drive present:** offers to pre-create `/mnt/sata` (protection masks are already applied) and prints exact commands for later.
 4. **OLED display setup (`/dev/fb0`, 160×60 Visionox SP8110):** masks `ck-ui`/`ulcmd` and prompts for **Full**, **Lite**, or **Skip** — using sensible defaults (`brightness=8, cycle=6.0` for Full; `brightness=6, interval=3.0` for Lite).
-5. **Optional reboot** to verify a clean boot.
+5. **Self-cleanup & optional reboot** — removes the temporary download directory (leaving `/usr/local/lib/uckg2-oled/` and `/root/uckg2-unlock-backup-<timestamp>/` intact; prompts first if `.git/` is present), then offers to reboot.
 
 ---
 

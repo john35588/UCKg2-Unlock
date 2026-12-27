@@ -613,6 +613,31 @@ WantedBy=multi-user.target
     log_info "Tweak flags anytime in /etc/systemd/system/$unit_name"
 }
 
+cleanup_self() {
+    # Safety guard: only ever remove a dedicated unlock directory containing unlock.sh + oled/
+    if [[ -z "$SCRIPT_DIR" || "$SCRIPT_DIR" == "/" || "$SCRIPT_DIR" == "/root" || "$SCRIPT_DIR" == "/tmp" || "$SCRIPT_DIR" == "${HOME:-/root}" ]]; then
+        log_warn "Refusing to auto-delete unsafe SCRIPT_DIR: $SCRIPT_DIR"
+        return
+    fi
+    if [[ ! -f "$SCRIPT_DIR/unlock.sh" || ! -d "$SCRIPT_DIR/oled" ]]; then
+        log_warn "Skipping self-cleanup (unexpected contents in $SCRIPT_DIR)."
+        return
+    fi
+
+    # Protect local git working copies (e.g., when developing/testing the repo)
+    if [[ -d "$SCRIPT_DIR/.git" ]]; then
+        if ! confirm "Remove cloned repo directory '$SCRIPT_DIR'?" n; then
+            log_info "Kept $SCRIPT_DIR (git repo detected)."
+            return
+        fi
+    fi
+
+    log_info "Cleaning up temporary files in $SCRIPT_DIR"
+    cd / || true
+    run_cmd rm -rf "$SCRIPT_DIR"
+    log_ok "Removed $SCRIPT_DIR (installed OLED monitor lives in $OLED_INSTALL_DIR)"
+}
+
 # -----------------------------------------------------------------------------
 # 5. Summary
 # -----------------------------------------------------------------------------
@@ -622,6 +647,8 @@ summary() {
     printf "  Backup: %s\n" "$BACKUP_DIR"
     printf "  Notes:  Use iptables-legacy (no nftables on 3.18); override /etc/systemd/network/eth0.network\n"
     printf "          for static IP (and disable gw-ip-monitor/fallbacker-trigger if desired).\n\n"
+    cleanup_self
+    printf "\n"
     if confirm "Reboot now to verify clean boot?" n; then
         run_cmd reboot
     fi

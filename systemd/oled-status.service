@@ -1,0 +1,16 @@
+[Unit]
+Description=UCK-G2-Plus OLED System Status Dashboard (Full)
+After=network-online.target local-fs.target
+Wants=network-online.target
+Conflicts=ck-ui.service oled-lite.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/uckg2-oled/oled_status.py --interval 1.0 --cycle 6.0 --brightness 8
+Restart=always
+RestartSec=3
+Nice=10
+MemoryMax=48M
+
+[Install]
+WantedBy=multi-user.target

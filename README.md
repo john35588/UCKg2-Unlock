@@ -103,7 +103,7 @@ Single static screen, **pure Python 3 stdlib only** (no `psutil`, no `numpy`, no
 
 ---
 
-## Key Platform Gotchas
+## Things to Know About the System
 
 1. **OverlayFS root:** `/` overlays read-only `/mnt/.rofs` with writable `/mnt/.rwfs/data`. Disabling/masking services frees RAM without whiteout bloat; purging preinstalled packages does *not* shrink `/mnt/.rofs`.
 2. **Ubiquiti dpkg hooks:** `/etc/default/ubnt-dpkg-cache` sets `DPKG_CACHE_APT_REMOVE_AS_PURGE=yes`, and `ubnt-dpkg-restore` reinstalls cached UniFi packages on firmware updates.
@@ -114,7 +114,7 @@ Single static screen, **pure Python 3 stdlib only** (no `psutil`, no `numpy`, no
 7. **`/etc/fstab` is regenerated on every boot:** Initramfs (`create_fstab` in `/usr/share/initramfs-tools/scripts/ubnt-init/apq8053/boot-emmc`) overwrites `/etc/fstab` from `/mnt/.rofs/etc/fstab` and appends `/etc/fstab.extra` and `/etc/fstab.custom`. Put persistent mounts in a systemd `.mount` unit (what `unlock.sh` creates) or `/etc/fstab.custom` — direct edits to `/etc/fstab` are lost on reboot!
 8. **APT pins:** `/etc/apt/preferences.d/` pins `util-linux`, `libmount1`, `mount`, and `earlyoom` to `-10` — keep them pinned on kernel 3.18.
 
-See [docs/RECON.md](docs/RECON.md) for the full hardware, kernel, and systemd reconnaissance notes.
+See [docs/device-info.md](docs/device-info.md) for hardware, kernel, and systemd notes.
 
 ---
 
@@ -131,5 +131,5 @@ See [docs/RECON.md](docs/RECON.md) for the full hardware, kernel, and systemd re
 │   └── oled-lite.service        # Reference systemd unit (Lite)
 ├── previews/                    # 4x PNG layout previews
 └── docs/
-    └── RECON.md                 # Full device reconnaissance reference
+    └── device-info.md                 # Device information
 ```

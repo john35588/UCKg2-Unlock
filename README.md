@@ -4,9 +4,13 @@ Interactive, non-destructive setup script and OLED monitors for repurposing a **
 
 Tested on firmware **`UCKP.apq8053.v6.1.7.2e6c319.261125.1938`** (Debian 13 trixie, kernel `3.18.44-ui-qcom`, `aarch64`).
 
+You can expect to have about 400 MB of the 2.9 GB in use after running the script and rebooting. CPU usage should sit at or around 1%.
+
 ---
 
 ## Quick Start
+
+Factory reset your device, then update. Make sure SSH is enabled.
 
 ### Option A: Download & Run with `curl` (no `git` required)
 
@@ -43,8 +47,6 @@ sudo ./unlock.sh
 ---
 
 ## What `unlock.sh` Automates
-
-Designed for vanilla Linux use with minimal prompts — backs up state and applies safe UniFi debloat defaults automatically, only asking for the decisions that matter:
 
 1. **Confirm conversion** (shows firmware, OS, kernel, RAM/swap, and key platform notes).
 2. **Automatic backup & vanilla-Linux debloat:**

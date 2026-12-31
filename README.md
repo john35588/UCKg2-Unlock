@@ -22,8 +22,6 @@ chmod +x /tmp/uckg2-unlock/unlock.sh && \
 sudo /tmp/uckg2-unlock/unlock.sh
 ```
 
-*(Using `archive/HEAD.tar.gz` with `--strip-components=1` pulls the default branch regardless of branch name. To preview every action first without changing anything, pass `--dry-run`.)*
-
 When finished, `unlock.sh` automatically deletes `/tmp/uckg2-unlock` (the installed OLED script lives in `/usr/local/lib/uckg2-oled/`, and your backup stays in `/root/uckg2-unlock-backup-<timestamp>/`).
 
 ### Option B: Clone with `git`
@@ -42,7 +40,7 @@ sudo ./unlock.sh
 
 *(When a `.git` directory is detected, the script asks before deleting the repo folder so it won't accidentally remove a working copy.)*
 
-`unlock.sh` creates a timestamped backup under `/root/uckg2-unlock-backup-<timestamp>/`, explains each step, and asks only for the confirmations that matter.
+`unlock.sh` creates a timestamped backup under `/root/uckg2-unlock-backup-<timestamp>/`, explains each step, and asks for confirmation on a few steps.
 
 ---
 
